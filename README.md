@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+A minimal Next.js (App Router) starter using Better Auth and Prisma with PostgreSQL. It includes email/password and Google OAuth, a Prisma schema, and middleware-based redirects for protected pages.
 
-## Getting Started
+### Features
+- Next.js 16 App Router with TypeScript
+- Better Auth (email/password + Google)
+- Prisma ORM with PostgreSQL
+- Tailwind CSS (v4 via PostCSS)
+- Middleware redirects for auth-protected routes
 
-First, run the development server:
-
+### Quick Start
+1) Install dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install # or: npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2) Configure environment variables (create a .env in project root)
+```env
+DATABASE_URL="postgresql://user:password@host:5432/dbname"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3) Generate client and run migrations
+```bash
+bunx prisma generate
+bunx prisma migrate dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4) Run the app
+```bash
+bun dev # open http://localhost:3000
+```
 
-## Learn More
+### Scripts
+- `dev` — start Next.js dev server
+- `build` — production build
+- `start` — run built app
+- `lint` — check with Biome
+- `format` — format code with Biome
 
-To learn more about Next.js, take a look at the following resources:
+Use `bun run <script>` or `npm run <script>`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Auth & Routes
+- API handler: `src/app/api/auth/[...all]/route.ts` (Better Auth)
+- Server config: `src/lib/auth.ts`
+- Client helpers: `src/lib/auth-client.ts`
+- Redirects: `src/proxy.ts`
+  - Blocks `/dashboard` when not logged in (redirects to `/sign-in?next=...`).
+  - Redirects signed-in users away from `/sign-in` and `/sign-up` to `/dashboard`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Project Structure
+- `src/app/` — pages, API routes, global styles
+- `src/lib/` — auth and prisma utilities
+- `prisma/` — Prisma schema and migrations
+- `public/` — static assets
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Deploy Notes
+- Set required env vars in your platform (DATABASE_URL, Google OAuth creds)
+- Run `prisma migrate deploy` before `next start`
